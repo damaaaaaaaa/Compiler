@@ -21,4 +21,16 @@ public class Token {
         return "< TokenType = " + idToken + ",riga = " + riga;
     }
 
+    public TokenType getTokenType() {
+        return idToken;
+    }
+
+    public int getRiga() {
+        return riga;
+    }
+
+    public String getVar() {
+        return var;
+    }
+
 }

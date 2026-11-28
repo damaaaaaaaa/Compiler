@@ -9,11 +9,9 @@ import token.TokenType;
 
 class TestToken {
 
-	@Test
-	void test() {
-		
-		
-		
-	}
+    @Test
+    void test() {
+
+    }
 
 }
