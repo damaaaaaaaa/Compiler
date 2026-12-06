@@ -18,7 +18,7 @@ public class Token {
     }
 
     public String toString() {
-        return "< TokenType = " + idToken + ",riga = " + riga;
+        return "< TokenType = " + idToken + ", riga = " + riga + "valore" + var + " >";
     }
 
     public TokenType getTokenType() {
@@ -29,7 +29,7 @@ public class Token {
         return riga;
     }
 
-    public String getVar() {
+    public String getVal() {
         return var;
     }
 
