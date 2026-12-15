@@ -15,6 +15,7 @@ public class Scanner {
     final char EOL = '\n';
     private int riga;
     private PushbackReader buffer;
+    private Token curr_token = null;
 
     // skpChars: insieme caratteri di skip (include EOF)
     ArrayList<Character> skpChar = new ArrayList<Character>(List.of(' ', EOF, EOL, '\t', '\r'));
@@ -61,11 +62,23 @@ public class Scanner {
         keyWordsTkType.put("print", TokenType.PRINT);
     }
 
+    public Token peekToken() throws LexicalException {
+        if (curr_token == null) {
+            curr_token = nextToken();
+        }
+        return curr_token;
+    }
+
     // nextToken ritorna il prossimo token nel file di input e legge
     // i caratteri del token ritornato (avanzando fino al carattere
     // successivo all'ultimo carattere del token)
     public Token nextToken() throws LexicalException {
 
+        if (curr_token != null) {
+            Token nextTk = nextToken();
+            curr_token = null;
+            return nextTk;
+        }
         // nextChar contiene il prossimo carattere dell'input (non consumato).
         try {
             while (true) {
