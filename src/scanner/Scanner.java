@@ -75,7 +75,7 @@ public class Scanner {
     public Token nextToken() throws LexicalException {
 
         if (curr_token != null) {
-            Token nextTk = nextToken();
+            Token nextTk = curr_token;
             curr_token = null;
             return nextTk;
         }

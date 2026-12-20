@@ -83,12 +83,14 @@ public class Parser {
                 match(TokenType.ID);
                 parseOp();
                 parseExp();
+                match(TokenType.SEMI);
                 return;
             }
             
             case PRINT -> { 
                 match (TokenType.PRINT);
                 match (TokenType.ID);
+                match(TokenType.SEMI);
                 return;
             }
              
@@ -121,6 +123,8 @@ public class Parser {
                 return;
             }
             case ASS -> {
+                match(TokenType.ASS);
+                parseExp();
                 match(TokenType.SEMI);
                 return;
             }
@@ -196,11 +200,11 @@ public class Parser {
         Token tk = scanner.peekToken();
         switch (tk.getTokenType()) {
             case INT -> { 
-                match(TokenType.TYINT);  
+                match(TokenType.INT);  
                 return;
             }
             case FLOAT -> {
-                match(TokenType.TYFLOAT);
+                match(TokenType.FLOAT);
                 return; 
             }
             case ID -> {
