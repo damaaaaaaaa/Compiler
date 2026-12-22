@@ -10,4 +10,13 @@ public class NodeProgram extends NodeAST {
         this.decSts = decSts;
     }
 
+    public ArrayList<NodeDecSt> getDecSts() {
+        return decSts;
+    }
+
+    @Override
+    public String toString() {
+        return "<NodeProgram: " + decSts + ">";
+    }
+
 }

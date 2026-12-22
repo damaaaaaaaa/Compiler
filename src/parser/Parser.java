@@ -87,17 +87,18 @@ public class Parser {
         switch (tk.getTokenType()) {
             case ID -> {
                 match(TokenType.ID);
-                LangOper op = parseOp();
-                NodeExpr exp = parseExp();
+                parseOp();
+                parseExp();
                 match(TokenType.SEMI);
-                return new NodeStm();
+                return null;
             }
 
             case PRINT -> {
                 match(TokenType.PRINT);
-                match(TokenType.ID);
+                Token tkid = match(TokenType.ID);
+                NodeId id = new NodeId(tkid.getVal());
                 match(TokenType.SEMI);
-                return;
+                return new NodePrint(id);
             }
 
             default ->

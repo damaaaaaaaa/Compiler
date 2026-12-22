@@ -11,4 +11,24 @@ public class NodeDecl extends NodeDecSt {
         this.init = init;
     }
 
+    public NodeId getId() {
+        return id;
+    }
+
+    public LangType getType() {
+        return type;
+    }
+
+    public NodeExpr getInit() {
+        return init;
+    }
+
+    @Override
+    public String toString() {
+        if (init == null) {
+            return "<NodeDecl: " + type + ", " + id + ">";
+        }
+        return "<NodeDecl: " + type + ", " + id + ", " + init + ">";
+    }
+
 }
