@@ -1,5 +1,8 @@
 package parser;
 
+import java.util.ArrayList;
+
+import ast.*;
 import scanner.*;
 import token.*;
 
@@ -24,116 +27,119 @@ public class Parser {
         }
     }
 
-    public void parse() throws LexicalException, SyntacticException {
-        this.parsePrg();
+    public NodeProgram parse() throws LexicalException, SyntacticException {
+        return parsePrg();
     }
 
-    private void parsePrg() throws LexicalException, SyntacticException {
+    private NodeProgram parsePrg() throws LexicalException, SyntacticException {
         Token tk = scanner.peekToken();
         switch (tk.getTokenType()) {
             case TYINT, TYFLOAT, ID, PRINT, EOF -> {
-                parseDSs();
+                ArrayList<NodeDecSt> DSs = parseDSs();
                 match(TokenType.EOF);
-                return;
+                return new NodeProgram(DSs);
             }
             default ->
                 throw new SyntacticException("aspettato token " + tk.getTokenType() + "alla riga " + tk.getRiga());
         }
     }
 
-    private void parseDSs() throws LexicalException, SyntacticException {
+    private ArrayList<NodeDecSt> parseDSs() throws LexicalException, SyntacticException {
         Token tk = scanner.peekToken();
         switch (tk.getTokenType()) {
             case TYFLOAT, TYINT -> {
-                parseDcl();
-                parseDSs();
-                return;
+                NodeDecl dcl = parseDcl();
+                ArrayList<NodeDecSt> nodeDss = parseDSs();
+                nodeDss.add(dcl);
+                return nodeDss;
             }
             case ID, PRINT -> {
-                parseStm();
-                parseDSs();
-                return;
+                NodeStm stm = parseStm();
+                ArrayList<NodeDecSt> dss = parseDSs();
+                dss.add(stm);
+                return dss;
             }
             case EOF -> {
-                return;
+                return new ArrayList<NodeDecSt>();
             }
             default ->
                 throw new SyntacticException("aspettato token " + tk.getTokenType() + "alla riga " + tk.getRiga());
         }
     }
 
-    private void parseDcl() throws LexicalException, SyntacticException {
+    private NodeDecl parseDcl() throws LexicalException, SyntacticException {
         Token tk = scanner.peekToken();
         switch (tk.getTokenType()) {
             case TYFLOAT, TYINT -> {
-                parseTy();
-                match(TokenType.ID);
-                parseDclP();
-                return;
+                LangType ty = parseTy();
+                Token tkid = match(TokenType.ID);
+                NodeId id = new NodeId(tkid.getVal());
+                NodeExpr dclp = parseDclP();
+                return new NodeDecl(id, ty, dclp);
             }
             default ->
                 throw new SyntacticException("aspettato token " + tk.getTokenType() + " alla riga " + tk.getRiga());
         }
     }
 
-    private void parseStm() throws LexicalException, SyntacticException {
+    private NodeStm parseStm() throws LexicalException, SyntacticException {
         Token tk = scanner.peekToken();
         switch (tk.getTokenType()) {
             case ID -> {
                 match(TokenType.ID);
-                parseOp();
-                parseExp();
+                LangOper op = parseOp();
+                NodeExpr exp = parseExp();
+                match(TokenType.SEMI);
+                return new NodeStm();
+            }
+
+            case PRINT -> {
+                match(TokenType.PRINT);
+                match(TokenType.ID);
                 match(TokenType.SEMI);
                 return;
             }
-            
-            case PRINT -> { 
-                match (TokenType.PRINT);
-                match (TokenType.ID);
-                match(TokenType.SEMI);
-                return;
-            }
-             
+
             default ->
                 throw new SyntacticException("aspettato token " + tk.getTokenType() + " alla riga " + tk.getRiga());
         }
     }
 
-    private void parseTy() throws LexicalException, SyntacticException {
+    private LangType parseTy() throws LexicalException, SyntacticException {
         Token tk = scanner.peekToken();
         switch (tk.getTokenType()) {
             case TYFLOAT -> {
                 match(TokenType.TYFLOAT);
-                return;
+                return LangType.FLOAT;
             }
             case TYINT -> {
                 match(TokenType.TYINT);
-                return;
+                return LangType.INT;
             }
             default ->
                 throw new SyntacticException("aspettato token " + tk.getTokenType() + " alla riga " + tk.getRiga());
         }
     }
 
-    private void parseDclP() throws LexicalException, SyntacticException {
+    private NodeExpr parseDclP() throws LexicalException, SyntacticException {
         Token tk = scanner.peekToken();
         switch (tk.getTokenType()) {
-            case SEMI -> { 
+            case SEMI -> {
                 match(TokenType.SEMI);
-                return;
+                return null;
             }
             case ASS -> {
                 match(TokenType.ASS);
-                parseExp();
+                NodeExpr exp = parseExp();
                 match(TokenType.SEMI);
-                return;
+                return exp;
             }
             default ->
                 throw new SyntacticException("aspettato token " + tk.getTokenType() + " alla riga " + tk.getRiga());
         }
     }
 
-    private void parseOp() throws LexicalException, SyntacticException {
+    private LangOper parseOp() throws LexicalException, SyntacticException {
         Token tk = scanner.peekToken();
         switch (tk.getTokenType()) {
             case ASS -> {
@@ -149,41 +155,43 @@ public class Parser {
         }
     }
 
-    private void parseExp() throws LexicalException, SyntacticException {
+    private NodeExpr parseExp() throws LexicalException, SyntacticException {
         Token tk = scanner.peekToken();
         switch (tk.getTokenType()) {
             case ID, FLOAT, INT -> {
+                NodeExpr tr = parseTr();
+                NodeExpr expP = parseExpP();
+                return;
+            }
+            default ->
+                throw new SyntacticException("aspettato token " + tk.getTokenType() + " alla riga " + tk.getRiga());
+        }
+    }
+
+    private NodeExpr parseExpP() throws LexicalException, SyntacticException {
+        Token tk = scanner.peekToken();
+        switch (tk.getTokenType()) {
+            case SUB -> {
+                match(TokenType.SUB);
                 parseTr();
                 parseExpP();
                 return;
             }
-            default -> 
-                throw new SyntacticException("aspettato token " + tk.getTokenType() + " alla riga " + tk.getRiga()); 
-        }
-    }
-
-    private void parseExpP() throws LexicalException, SyntacticException {
-        Token tk = scanner.peekToken();
-        switch (tk.getTokenType()) {
-            case SUB -> { 
-                match(TokenType.SUB);
-                parseTr();parseExpP();
-                return;
-            }
             case SUM -> {
                 match(TokenType.SUM);
-                parseTr();parseExpP();
+                parseTr();
+                parseExpP();
                 return;
             }
             case SEMI -> {
-                return; 
+                return;
             }
             default ->
                 throw new SyntacticException("aspettato token " + tk.getTokenType() + "alla riga " + tk.getRiga());
         }
     }
 
-    private void parseTr() throws LexicalException, SyntacticException {
+    private NodeExpr parseTr() throws LexicalException, SyntacticException {
         Token tk = scanner.peekToken();
         switch (tk.getTokenType()) {
             case ID, FLOAT, INT -> {
@@ -191,35 +199,35 @@ public class Parser {
                 parseTrP();
                 return;
             }
-            default -> 
+            default ->
                 throw new SyntacticException("aspettato token " + tk.getTokenType() + " alla riga " + tk.getRiga());
         }
     }
 
-    private void parseVal() throws LexicalException,SyntacticException {
+    private NodeExpr parseVal() throws LexicalException, SyntacticException {
         Token tk = scanner.peekToken();
         switch (tk.getTokenType()) {
-            case INT -> { 
-                match(TokenType.INT);  
+            case INT -> {
+                match(TokenType.INT);
                 return;
             }
             case FLOAT -> {
                 match(TokenType.FLOAT);
-                return; 
+                return;
             }
             case ID -> {
                 match(TokenType.ID);
                 return;
             }
-            default -> 
+            default ->
                 throw new SyntacticException("aspettato token " + tk.getTokenType() + " alla riga " + tk.getRiga());
         }
     }
 
-    private void parseTrP() throws LexicalException, SyntacticException {
+    private NodeExpr parseTrP() throws LexicalException, SyntacticException {
         Token tk = scanner.peekToken();
         switch (tk.getTokenType()) {
-            case TIMES -> { 
+            case TIMES -> {
                 match(TokenType.TIMES);
                 parseVal();
                 parseTrP();
@@ -234,7 +242,7 @@ public class Parser {
             case SUB, SUM, SEMI -> {
                 return;
             }
-            default -> 
+            default ->
                 throw new SyntacticException("aspettato token " + tk.getTokenType() + " alla riga " + tk.getRiga());
         }
     }
